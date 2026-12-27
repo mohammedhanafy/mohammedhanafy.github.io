@@ -59,7 +59,7 @@ export const books = [
   ['Software Architecture: The Hard Parts', 'Ford, Richards, Sadalage and Dehghani'],
   ['Building Microservices', 'Sam Newman'],
   ['Learning Domain-Driven Design', 'Vlad Khononov'],
-  ['System Design Interview, volumes 1 and 2', 'Alex Xu and Sahn Lam'],
+  ['System Design Interview, An Insider’s Guide, Volume 1 & Volume 2', 'Alex Xu and Sahn Lam'],
   ['Designing Web APIs', 'Jin, Sahni and Shevat'],
 ];
 export const courses = [
