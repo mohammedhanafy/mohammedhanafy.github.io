@@ -19,7 +19,10 @@ interface Options {
   still: boolean;
   progress: () => number;
   onStep: (layer: number, committed: boolean) => void;
-  onLayout: (tops: number[]) => void;
+  /** Where the pitch ends, in pixels from the top of the stage. */
+  copyEnd: () => number;
+  /** Label heights in percent, and whether there is too little room under the pitch to show the stack. */
+  onLayout: (tops: number[], tight: boolean) => void;
   onFrame: (p: number, flash: number) => void;
 }
 
@@ -50,7 +53,7 @@ export function mountHero(canvas: HTMLCanvasElement, box: HTMLElement, o: Option
   composer.addPass(bloom);
   composer.addPass(new OutputPass());
 
-  let width = 1, height = 1, p = o.still ? 0 : o.progress(), t = 0;
+  let width = 1, height = 1, copyEnd = 0, p = o.still ? 0 : o.progress(), t = 0;
   let speed = 0, dragging = false, x0 = 0, paused = false, visible = true, last = 0, raf = 0, idle = 0;
 
   function draw(dt: number) {
@@ -73,14 +76,19 @@ export function mountHero(canvas: HTMLCanvasElement, box: HTMLElement, o: Option
     // Wide: fit the gap between the pitch and the labels. Narrow: sit small, below the pitch.
     const pad = Math.min(72, width * 0.05), side = Math.max(0, (width - 1344) / 2) + pad;
     const left = side + Math.min(560, width * 0.43) + 24, right = width - side - 130;
-    const need = roomy ? Math.max(8.4, (2.65 * height) / ((right - left) / 2)) : Math.max(21, 8.6 / camera.aspect);
+    // The stack is about 7.3 units tall and 0.73 times as wide.
+    const top = copyEnd + 18, space = height - 14 - top, tight = !roomy && space < 110;
+    const gapLeft = pad + 88, gapRight = width - pad - 106;
+    const tall = tight ? height * 0.4 : Math.min(space, (gapRight - gapLeft) / 0.73, height * 0.55);
+    const need = roomy ? Math.max(8.4, (2.65 * height) / ((right - left) / 2)) : (7.3 * height) / tall;
     camera.userData.far = need / 2 / Math.tan((30 * Math.PI) / 360);
     if (!o.still) outside.advance(paused ? 0 : dt, p === 0 ? 0 : i === 0 ? local : 1);
     places[i].update(local, t, camera, lamp);
-    const dx = roomy ? 0.5 - (left + right) / 2 / width : 0.06, dy = roomy ? 0 : -0.29;
+    const dx = 0.5 - (roomy ? left + right : gapLeft + gapRight) / 2 / width;
+    const dy = roomy ? 0 : 0.478 - (tight ? 0.6 : (top + space / 2) / height);
     camera.setViewOffset(width, height, width * dx * aside, height * dy * aside, width, height);
     camera.updateMatrixWorld();
-    if (i === 0) o.onLayout(LAYER_Y.map((y) => (1 - new Vector3(0, y, 0).project(camera).y) * 50));
+    if (i === 0) o.onLayout(LAYER_Y.map((y) => (1 - new Vector3(0, y, 0).project(camera).y) * 50), tight);
 
     const flash = Math.max(...CUTS.slice(1, -1).map((c) => 1 - Math.abs(p - c) / 0.022), 0);
     o.onFrame(p, flash);
@@ -91,6 +99,7 @@ export function mountHero(canvas: HTMLCanvasElement, box: HTMLElement, o: Option
     const r = box.getBoundingClientRect();
     if (!r.width || !r.height) return;
     ({ width, height } = r);
+    copyEnd = o.copyEnd();
     const ratio = Math.min(devicePixelRatio, width < 700 ? 1.5 : 1.75);
     renderer.setPixelRatio(ratio);
     renderer.setSize(width, height, false);

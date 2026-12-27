@@ -23,6 +23,7 @@
   let p = $state(0);
   let flash = $state(0);
   let tops = $state([14, 38, 62, 86]);
+  let tight = $state(false);
   let scene: { turn(by: number): void; pause(p: boolean): void; destroy(): void } | undefined;
 
   const intro = $derived(Math.max(0, 1 - p / 0.055));
@@ -39,7 +40,8 @@
         still,
         progress: () => { const r = track.getBoundingClientRect(); return Math.min(1, Math.max(0, (stage.getBoundingClientRect().top - r.top) / Math.max(1, r.height - stage.offsetHeight))); },
         onStep: (a, c) => { active = a; committed = c; },
-        onLayout: (t) => { tops = t; },
+        copyEnd: () => { const c = stage.querySelector<HTMLElement>('.copy')!; return c.offsetTop + c.offsetHeight; },
+        onLayout: (t, small) => { tops = t; tight = small; },
         onFrame: (x, f) => { p = x; flash = f; },
       });
     }).catch(() => { mode = 'plain'; });
@@ -55,7 +57,7 @@
 <section class="track {mode}" id="top" bind:this={track}>
   <div class="stage" bind:this={stage}>
     <!-- svelte-ignore a11y_no_noninteractive_tabindex, a11y_no_noninteractive_element_interactions -->
-    <canvas bind:this={canvas} tabindex="0" role="img" onkeydown={keys} class:grab={p < 0.05}
+    <canvas bind:this={canvas} tabindex="0" role="img" onkeydown={keys} class:grab={p < 0.05} style="opacity:{tight ? 1 - intro * 0.85 : 1}"
       aria-label="A database cut into layers. As you scroll, you follow one booking inside: three servers copy it, a B+ tree finds its page, then the power fails and only the log stays lit. Left and right arrows rotate the first view."></canvas>
     <div class="shade" style="opacity:{Math.min(1, (1 - intro) * 1.2)}"></div>
     <div class="flash" style="opacity:{flash};--glow:var({p < 0.4 ? '--flight' : '--commit'})"></div>
@@ -63,7 +65,7 @@
     <div class="wrap pitch" style="opacity:{intro};transform:translateY({(1 - intro) * -40}px)" inert={intro < 0.2}>
       {@render children()}
     </div>
-    <ol class="layers wrap" aria-hidden="true" style="opacity:{intro}">
+    <ol class="layers wrap" aria-hidden="true" style="opacity:{tight ? 0 : intro}">
       {#each layers as l, i}<li class:active={active === i} class:committed={active === i && committed} style="top:{tops[i]}%">{l}</li>{/each}
     </ol>
 
@@ -111,9 +113,14 @@
   .plain canvas { display: none; }
   .plain li { width: min(40%, 26rem); padding: 1.25rem; border: 1px solid var(--line); border-radius: 8px; background: var(--raised); color: var(--text); }
 
-  @media (max-width: 40rem) { .hint { display: none; } }
+  @media (max-width: 40rem) {
+    .hint { display: none; }
+    .pitch :global(.lede) { margin-top: 1rem; font-size: 1.0625rem; line-height: 1.5; }
+    .pitch :global(.actions) { margin-top: 1.25rem; }
+  }
   @media (max-width: 60rem) {
-    .pitch { align-items: flex-start; padding-top: 1.75rem; }
+    .pitch { align-items: flex-start; padding-top: 1.25rem; }
+    .tools { flex-direction: row-reverse; justify-content: flex-end; }
     .pitch :global(.copy) { max-width: 36rem; }
     li { font-size: .9375rem; }
     .plain .stage { height: auto; }
