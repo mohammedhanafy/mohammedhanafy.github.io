@@ -72,3 +72,23 @@ export const courses = [
   ['Architecture of Modern Large Scale Systems', 'Michael Pogrebinsky'],
   ['AWS Certified Developer Associate course', 'Stephane Maarek'],
 ];
+
+// The LinkedIn series, oldest article first. "See all" goes to the profile.
+export const series = [
+  {
+    name: 'Distributed systems',
+    what: 'Why we spread a system over many machines, and which problems no network lets you solve completely.',
+    articles: [
+      { title: 'Introduction to Distributed Systems', url: 'https://www.linkedin.com/pulse/introduction-distributed-systems-%D9%85%D9%82%D8%AF%D9%85%D8%A9-%D9%81%D9%8A-%D8%A7%D9%84%D8%A3%D9%86%D8%B8%D9%85%D8%A9-%D8%A7%D9%84%D9%85%D9%88%D8%B2%D8%B9%D8%A9-hanafy-mffac/' },
+      { title: 'Impossible Problems in Distributed Systems', url: 'https://www.linkedin.com/pulse/impossible-problems-distributed-systems-%D8%A7%D9%84%D9%85%D8%B4%D8%A7%D9%83%D9%84-%D8%A7%D9%84%D9%85%D8%B3%D8%AA%D8%AD%D9%8A%D9%84%D8%A9-hanafy-wcfuf/' },
+    ],
+  },
+  {
+    name: 'Database internals',
+    what: 'What a database does underneath your tables and queries, starting with how data moves between disk and memory.',
+    articles: [
+      { title: 'Introduction to Database Systems', url: 'https://www.linkedin.com/pulse/introduction-database-systems-%D9%85%D9%82%D8%AF%D9%85%D8%A9-%D9%81%D9%8A-%D9%82%D9%88%D8%A7%D8%B9%D8%AF-%D8%A7%D9%84%D8%A8%D9%8A%D8%A7%D9%86%D8%A7%D8%AA-mohamed-hanafy-pdnif/' },
+      { title: 'Database Storage (Part I)', url: 'https://www.linkedin.com/pulse/database-storage-part-i-%D8%AA%D8%AE%D8%B2%D9%8A%D9%86-%D9%82%D9%88%D8%A7%D8%B9%D8%AF-%D8%A7%D9%84%D8%A8%D9%8A%D8%A7%D9%86%D8%A7%D8%AA-%D8%A7%D9%84%D8%AC%D8%B2%D8%A1-%D8%A7%D9%84%D8%A3%D9%88%D9%84-hanafy-qqfuf/' },
+    ],
+  },
+];

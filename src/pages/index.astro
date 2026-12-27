@@ -5,11 +5,11 @@ import '../styles/global.css';
 import Hero from '../components/Hero.svelte';
 import RaftLab from '../components/RaftLab.svelte';
 import StorageLab from '../components/StorageLab.svelte';
-import { person, outcomes, live, builds, jobs, tools, books, courses } from '../data/site';
+import { person, outcomes, live, builds, jobs, tools, books, courses, series } from '../data/site';
 
 const title = `${person.name} | Senior Backend Engineer, Distributed Systems`;
 const description = 'Backend engineer with 7+ years of experience in distributed systems and database internals. Break a live Raft cluster, then crash a database and watch it recover.';
-const nav = [['Cluster', '#cluster'], ['Storage', '#storage'], ['Work', '#work'], ['Projects', '#projects'], ['Experience', '#experience']];
+const nav = [['Labs', '#labs'], ['Work', '#work'], ['Projects', '#projects'], ['Writing', '#writing'], ['Experience', '#experience']];
 ---
 <!doctype html>
 <html lang="en">
@@ -56,17 +56,21 @@ const nav = [['Cluster', '#cluster'], ['Storage', '#storage'], ['Work', '#work']
         </div>
       </Hero>
 
+      <div id="labs">
       <section class="section wrap" id="cluster">
         <h2>First, five servers have to agree.</h2>
         <p class="lede">This is the Raft consensus algorithm running in your browser, slowed down so you can watch it. A write counts only once three of the five servers hold it. Crash the leader or split the network, and see which writes survive.</p>
         <RaftLab client:load />
+        <p class="read">Why is agreeing so hard? I wrote about it in <a href={series[0].articles[1].url} target="_blank" rel="noopener">{series[0].articles[1].title}</a> (in Arabic).</p>
       </section>
 
       <section class="section wrap" id="storage">
         <h2>Then one server has to remember.</h2>
         <p class="lede">Every write the cluster commits lands here, in a small storage engine with a B+ tree, a buffer pool and a write-ahead log. Pull the plug at the worst moment. Recovery replays the log, then removes whatever never committed.</p>
         <StorageLab client:load />
+        <p class="read">Why keep pages in memory at all? I wrote about it in <a href={series[1].articles[1].url} target="_blank" rel="noopener">{series[1].articles[1].title}</a> (in Arabic).</p>
       </section>
+      </div>
 
       <section class="section band" id="work">
         <div class="wrap">
@@ -80,7 +84,7 @@ const nav = [['Cluster', '#cluster'], ['Storage', '#storage'], ['Work', '#work']
             {live.map((p) => (
               <li>
                 <div class="shot"><img src={p.shot} width="960" height="600" loading="lazy" alt="" /></div>
-                <h4><a href={p.url} rel="noopener">{p.name}</a></h4>
+                <h4><a href={p.url} target="_blank" rel="noopener">{p.name}</a></h4>
                 <span class="host" aria-hidden="true">{new URL(p.url).host.replace('www.', '')} ↗</span>
                 <p>{p.what}</p>
               </li>
@@ -141,16 +145,42 @@ const nav = [['Cluster', '#cluster'], ['Storage', '#storage'], ['Work', '#work']
         </ul>
       </section>
 
+      <section class="section band" id="writing">
+        <div class="wrap">
+          <h2>I write about what’s underneath.</h2>
+          <p class="lede">Two series on LinkedIn, written in Arabic for engineers who want to know how these systems really work.</p>
+          <div class="series">
+            {series.map((s) => (
+              <section>
+                <h3>{s.name}</h3>
+                <p>{s.what}</p>
+                <ol>{s.articles.map((a) => <li><a href={a.url} target="_blank" rel="noopener">{a.title}</a></li>)}</ol>
+                <a class="button" href={person.linkedin} target="_blank" rel="noopener" aria-label={`See all ${s.name.toLowerCase()} articles on LinkedIn`}>See all on LinkedIn</a>
+              </section>
+            ))}
+          </div>
+        </div>
+      </section>
+
       <section class="section wrap" id="experience">
         <div class="title">
           <h2>Experience</h2>
           <a class="button" href="/Mohamed-Hanafy-CV.pdf" download>Download CV</a>
         </div>
-        <ol class="jobs">
-          {jobs.map((j) => (
-            <li><p class="when">{j.when}</p><div><h3>{j.title}, {j.at}</h3><p>{j.what}</p><small>{j.stack}</small></div></li>
-          ))}
-        </ol>
+        <div class="career">
+          <img class="me" src="/mohamed-hanafy.webp" width="864" height="1080" loading="lazy" alt="Portrait of Mohamed Hanafy in glasses, a white shirt and a dark waistcoat." />
+          <ol class="jobs">
+            {jobs.map((j, i) => (
+              <li class:list={{ on: i === 0 }}>
+                <p class="when">{j.when}</p>
+                <h3>{j.title}</h3>
+                <p class="at">{j.at}</p>
+                <p class="did">{j.what}</p>
+                <small>{j.stack}</small>
+              </li>
+            ))}
+          </ol>
+        </div>
         <div class="lists">
           <section>
             <h3>Tools I use</h3>
@@ -174,8 +204,8 @@ const nav = [['Cluster', '#cluster'], ['Storage', '#storage'], ['Work', '#work']
         <p class="lede">I’m based in {person.place}. Tell me what it does and what worries you about it.</p>
         <div class="actions">
           <a class="button primary" href={`mailto:${person.email}`}>{person.email}</a>
-          <a class="button" href={person.linkedin} rel="noopener">LinkedIn</a>
-          <a class="button" href={person.github} rel="noopener">GitHub</a>
+          <a class="button" href={person.linkedin} target="_blank" rel="noopener">LinkedIn</a>
+          <a class="button" href={person.github} target="_blank" rel="noopener">GitHub</a>
         </div>
       </div>
     </footer>
@@ -190,6 +220,14 @@ const nav = [['Cluster', '#cluster'], ['Storage', '#storage'], ['Work', '#work']
         }
       }, { rootMargin: '-35% 0px -65% 0px' });
       for (const id of links.keys()) seen.observe(document.getElementById(id)!);
+
+      // Fill the timeline dot of the job crossing the middle of the screen. One is always filled.
+      const jobs = document.querySelectorAll('.jobs li');
+      const reading = new IntersectionObserver((entries) => {
+        const now = entries.find((e) => e.isIntersecting);
+        if (now) jobs.forEach((j) => j.classList.toggle('on', j === now.target));
+      }, { rootMargin: '-45% 0px -55% 0px' });
+      jobs.forEach((j) => reading.observe(j));
     </script>
   </body>
 </html>
@@ -207,7 +245,7 @@ const nav = [['Cluster', '#cluster'], ['Storage', '#storage'], ['Work', '#work']
   .top { display: flex; gap: .75rem; }
   .title { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 1rem 2rem; }
   .actions { display: flex; flex-wrap: wrap; gap: .75rem; margin-top: 2rem; }
-  @media (min-width: 60.01rem) { #cluster, #storage { scroll-margin-top: -4.5rem; } }
+  @media (min-width: 60.01rem) { #labs, #cluster, #storage { scroll-margin-top: -4.5rem; } }
   .band { background: var(--sunk); }
   .sub { margin-top: clamp(3rem, 6vw, 5rem); padding-bottom: 1.25rem; }
 
@@ -246,6 +284,18 @@ const nav = [['Cluster', '#cluster'], ['Storage', '#storage'], ['Work', '#work']
   .feature .credit { color: var(--muted); font-size: .9375rem; }
   .feature img { width: 100%; max-width: 640px; height: auto; border-radius: 12px; display: block; }
   figcaption { color: var(--muted); font-size: .9375rem; margin-top: .6rem; }
+  .read { margin-top: 1.75rem; color: var(--muted); }
+  .read a { color: var(--text); }
+  .series { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 3.5rem clamp(2rem, 6vw, 6rem); margin-top: 3.5rem; }
+  .series section { display: flex; flex-direction: column; align-items: flex-start; }
+  .series h3 { font-size: 1.625rem; line-height: 1.2; font-stretch: 112%; }
+  .series p { margin-top: .75rem; color: var(--muted); max-width: 46ch; }
+  .series ol { width: 100%; margin: auto 0 1.75rem; padding-top: 1.75rem; list-style: none; counter-reset: part; }
+  .series li { counter-increment: part; border-top: 1px solid var(--line); }
+  .series li:last-child { border-bottom: 1px solid var(--line); }
+  .series li a { display: flex; gap: 1.25rem; padding-block: 1.1rem; font-size: 1.125rem; font-weight: 600; line-height: 1.4; text-decoration: none; }
+  .series li a::before { content: counter(part); color: var(--muted); font-weight: 400; font-variant-numeric: tabular-nums; }
+  .series li a:hover { text-decoration: underline; text-underline-offset: .25em; }
   .parts { display: grid; gap: 1.1rem; }
   .parts > div { display: grid; grid-template-columns: 10rem minmax(0, 1fr); gap: .15rem 1.5rem; }
   .parts dt { font-weight: 600; }
@@ -253,11 +303,20 @@ const nav = [['Cluster', '#cluster'], ['Storage', '#storage'], ['Work', '#work']
   h4 { margin: 0; font-size: 1.125rem; font-weight: 640; line-height: 1.3; }
   small { display: block; margin-top: .5rem; font-size: .9375rem; color: #8a9e9f; }
 
-  .jobs { margin-top: 3rem; margin-bottom: 1rem; }
-  .jobs li { display: grid; grid-template-columns: 13rem minmax(0, 1fr); gap: .25rem 2rem; padding-block: 1.6rem; border-top: 1px solid var(--line); }
-  .when { color: var(--muted); font-variant-numeric: tabular-nums; }
-  .jobs div p { color: var(--muted); max-width: 68ch; margin-top: .35rem; }
-  /* Same two columns as the jobs above, so the whole section reads down one edge. */
+  .career { display: grid; grid-template-columns: minmax(0, 24rem) minmax(0, 1fr); gap: 2.5rem clamp(2.5rem, 6vw, 6rem); align-items: start; margin-block: 3.5rem clamp(3.5rem, 6vw, 5rem); }
+  .me { position: sticky; top: calc(var(--head) + 1.5rem); display: block; width: 100%; height: auto; max-height: calc(100vh - var(--head) - 3rem); object-fit: cover; object-position: 50% 15%; border-radius: 12px; }
+  /* A dot per job on one line. The filled dot follows the job being read. */
+  .jobs li { position: relative; padding: 0 0 2.75rem 2.25rem; }
+  .jobs li:last-child { padding-bottom: 0; }
+  .jobs li::before { content: ''; position: absolute; left: 6px; top: .8rem; bottom: -.8rem; width: 1px; background: var(--line); }
+  .jobs li:last-child::before { bottom: 0; }
+  .jobs li::after { content: ''; position: absolute; left: 0; top: .4rem; width: 13px; height: 13px; border: 2px solid #5d7678; border-radius: 50%; background: var(--ground); transition: background .25s, border-color .25s, box-shadow .25s; }
+  .jobs li.on::after { border-color: var(--text); background: var(--text); box-shadow: 0 0 0 5px var(--line); }
+  .when { color: var(--muted); font-size: .9375rem; font-variant-numeric: tabular-nums; }
+  .jobs h3 { margin-top: .2rem; font-size: 1.3125rem; }
+  .at { font-weight: 560; }
+  .did { color: var(--muted); max-width: 62ch; margin-top: .6rem; }
+  /* A label on the left, its list on the right. */
   .lists section { display: grid; grid-template-columns: 13rem minmax(0, 1fr); gap: 1.25rem 2rem; padding-block: clamp(2.25rem, 4vw, 3.25rem); border-top: 1px solid var(--line); }
   .lists section:last-child { padding-bottom: 0; }
   .lists dl, .lists ul { display: grid; gap: .8rem; }
@@ -278,7 +337,9 @@ const nav = [['Cluster', '#cluster'], ['Storage', '#storage'], ['Work', '#work']
     
   }
   @media (max-width: 44rem) {
-    .outcomes { grid-template-columns: minmax(0, 1fr); }
-    .jobs li, .parts > div, .lists section { grid-template-columns: minmax(0, 1fr); }
+    .career { grid-template-columns: minmax(0, 1fr); }
+    .me { position: static; max-height: none; aspect-ratio: 1; }
+    .outcomes, .series { grid-template-columns: minmax(0, 1fr); }
+    .parts > div, .lists section { grid-template-columns: minmax(0, 1fr); }
   }
 </style>
