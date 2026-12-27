@@ -3,6 +3,7 @@ export const person = {
   role: 'Senior backend engineer',
   place: 'Cairo, Egypt',
   email: 'mohammedhanafy321@gmail.com',
+  whatsapp: 'https://wa.me/201149978536',
   linkedin: 'https://www.linkedin.com/in/mohamed-hanafy-048280171/',
   github: 'https://github.com/mohammedhanafy',
 };
