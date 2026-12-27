@@ -1,0 +1,277 @@
+---
+import '@fontsource-variable/archivo/wdth.css';
+import '@fontsource-variable/jetbrains-mono';
+import '../styles/global.css';
+import Hero from '../components/Hero.svelte';
+import RaftLab from '../components/RaftLab.svelte';
+import StorageLab from '../components/StorageLab.svelte';
+import { person, outcomes, live, builds, jobs, tools, books, courses } from '../data/site';
+
+const title = `${person.name} | Senior Backend Engineer, Distributed Systems`;
+const description = 'Backend engineer with 7+ years of experience in distributed systems and database internals. Break a live Raft cluster, then crash a database and watch it recover.';
+const nav = [['Cluster', '#cluster'], ['Storage', '#storage'], ['Work', '#work'], ['Projects', '#projects'], ['Experience', '#experience']];
+---
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{title}</title>
+    <meta name="description" content={description} />
+    <meta property="og:title" content={title} />
+    <meta property="og:description" content={description} />
+    <meta property="og:type" content="website" />
+    <meta name="theme-color" content="#0d1719" />
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+  </head>
+  <body>
+    <a class="skip" href="#main">Skip to content</a>
+    <header>
+      <div class="wrap bar">
+        <a class="name" href="#top">{person.name}</a>
+        <nav aria-label="Main">{nav.map(([t, h]) => <a href={h}>{t}</a>)}</nav>
+        <div class="top">
+          <a class="button cv" href="/Mohamed-Hanafy-CV.pdf" download>Download CV</a>
+          <a class="button" href={`mailto:${person.email}`}>Email me</a>
+        </div>
+      </div>
+    </header>
+
+    <main id="main">
+      <Hero client:load>
+        <div class="copy">
+          <h1>I follow the write all the way down.</h1>
+          <p class="lede">I’m {person.name}, a senior backend engineer with 7+ years behind booking, commerce and payment systems. My specialty is what sits under the API: how servers agree, and how a database keeps its promises after a crash.</p>
+          <div class="actions">
+            <a class="button primary" href="#cluster">Break the cluster</a>
+            <a class="button" href="#work">See my work</a>
+          </div>
+        </div>
+      </Hero>
+
+      <section class="section wrap" id="cluster">
+        <h2>First, five servers have to agree.</h2>
+        <p class="lede">This is the Raft consensus algorithm running in your browser, slowed down so you can watch it. A write counts only once three of the five servers hold it. Crash the leader or split the network, and see which writes survive.</p>
+        <RaftLab client:load />
+      </section>
+
+      <section class="section wrap" id="storage">
+        <h2>Then one server has to remember.</h2>
+        <p class="lede">Every write the cluster commits lands here, in a small storage engine with a B+ tree, a buffer pool and a write-ahead log. Pull the plug at the worst moment. Recovery replays the log, then removes whatever never committed.</p>
+        <StorageLab client:load />
+      </section>
+
+      <section class="section band" id="work">
+        <div class="wrap">
+          <h2>In production, the failures aren’t simulated.</h2>
+          <p class="lede">At FlyAkeed I build the systems behind flight, hotel and car rental bookings. Suppliers time out, results disagree, and a lost reservation is somebody’s trip.</p>
+          <dl class="outcomes">
+            {outcomes.map((o) => <div><dt><span>{o.figure}</span> {o.what}</dt><dd>{o.how}</dd></div>)}
+          </dl>
+          <h3 class="sub split">Live projects from earlier roles and clients</h3>
+          <ul class="live">
+            {live.map((p) => (
+              <li>
+                <div class="shot"><img src={p.shot} width="960" height="600" loading="lazy" alt="" /></div>
+                <h4><a href={p.url} rel="noopener">{p.name}</a></h4>
+                <span class="host" aria-hidden="true">{new URL(p.url).host.replace('www.', '')} ↗</span>
+                <p>{p.what}</p>
+              </li>
+            ))}
+          </ul>
+        </div>
+      </section>
+
+      <section class="section wrap" id="projects">
+        <h2>I learn a system by building it.</h2>
+        <div class="feature">
+          <div>
+            <h3>A database course, from SQL to crash recovery</h3>
+            <p class="muted">I turned Carnegie Mellon’s 15-445 lectures into an interactive course: 26 articles, scripts for 13 live sessions, and more than 50 animated diagrams covering topics from B+ trees to Raft and ARIES. Its exercises run against a real PostgreSQL.</p>
+            <p class="credit">Based on the public lecture material by Andy Pavlo and the CMU Database Group.</p>
+          </div>
+          <figure>
+            <img src="/course-aries.png" width="1071" height="904" loading="lazy" alt="A diagram from the course: the analysis phase of ARIES recovery, sorting transactions into winners and losers from the log." />
+            <figcaption>One of the course’s animated diagrams, on crash recovery.</figcaption>
+          </figure>
+        </div>
+        <div class="feature">
+          <div>
+            <h3>Operating systems, from system calls to containers</h3>
+            <p class="muted">An interactive course in eight sections with 26 hands-on labs. You can schedule a CPU, walk a page table, cause a deadlock and then break it. The simulations behind the labs have their own tests.</p>
+            <p class="credit">Based on Fundamentals of Operating Systems by Hussein Nasser.</p>
+          </div>
+          <figure>
+            <img src="/course-os.png" width="1071" height="711" loading="lazy" alt="A diagram from the course: a 16-bit virtual address, the page table that maps it, and the physical frames behind it." />
+            <figcaption>Turning a virtual address into a physical one.</figcaption>
+          </figure>
+        </div>
+        <div class="feature">
+          <div>
+            <h3>Networking, one packet at a time</h3>
+            <p class="muted">An interactive course in ten chapters with 40 labs, from ARP and subnets to TLS and Kubernetes services. It includes packet captures to investigate and a Docker sandbox for trying things on a real network.</p>
+            <p class="credit">Based on Fundamentals of Network Engineering by Hussein Nasser.</p>
+          </div>
+          <figure>
+            <img src="/course-net.png" width="1456" height="617" loading="lazy" alt="A lab from the course: a chart of TCP Reno’s congestion window growing, halving after a loss, then growing again." />
+            <figcaption>TCP finding out how much the path can carry.</figcaption>
+          </figure>
+        </div>
+        <div class="feature">
+          <div>
+            <h3>A two-part session on distributed systems</h3>
+            <p class="muted">Written for backend engineers, with 90 minutes for each part. It opens with a real incident and ends with a checklist they can use on Monday.</p>
+            <p class="credit">Based on the Cambridge Distributed Systems course by Martin Kleppmann.</p>
+          </div>
+          <dl class="parts">
+            <div><dt>The Lies the Network Tells</dt><dd>Two Generals, FLP impossibility, clocks, message ordering</dd></div>
+            <div><dt>Building Order from Chaos</dt><dd>Replication, quorums, Raft, CAP and PACELC</dd></div>
+          </dl>
+        </div>
+        <h3 class="sub">Smaller builds</h3>
+        <ul class="builds">
+          {builds.map((b) => <li><h4>{b.name}</h4><p>{b.what}</p><ul class="stack" aria-label="Built with">{b.stack.split(', ').map((t) => <li>{t}</li>)}</ul></li>)}
+        </ul>
+      </section>
+
+      <section class="section wrap" id="experience">
+        <div class="title">
+          <h2>Experience</h2>
+          <a class="button" href="/Mohamed-Hanafy-CV.pdf" download>Download CV</a>
+        </div>
+        <ol class="jobs">
+          {jobs.map((j) => (
+            <li><p class="when">{j.when}</p><div><h3>{j.title}, {j.at}</h3><p>{j.what}</p><small>{j.stack}</small></div></li>
+          ))}
+        </ol>
+        <div class="lists">
+          <section>
+            <h3>Tools I use</h3>
+            <dl>{tools.map(([k, t]) => <div><dt>{k}</dt><dd>{t}</dd></div>)}</dl>
+          </section>
+          <section>
+            <h3>On my shelf</h3>
+            <ul>{books.map(([t, a]) => <li><span>{t}</span> <small>{a}</small></li>)}</ul>
+          </section>
+          <section>
+            <h3>Courses</h3>
+            <ul>{courses.map(([t, a]) => <li><span>{t}</span> <small>{a}</small></li>)}</ul>
+          </section>
+        </div>
+      </section>
+    </main>
+
+    <footer class="band" id="contact">
+      <div class="wrap">
+        <h2>Have a system that can’t lose a write?</h2>
+        <p class="lede">I’m based in {person.place}. Tell me what it does and what worries you about it.</p>
+        <div class="actions">
+          <a class="button primary" href={`mailto:${person.email}`}>{person.email}</a>
+          <a class="button" href={person.linkedin} rel="noopener">LinkedIn</a>
+          <a class="button" href={person.github} rel="noopener">GitHub</a>
+        </div>
+      </div>
+    </footer>
+    <script>
+      // Mark the menu link of whichever section crosses the upper middle of the screen.
+      const links = new Map([...document.querySelectorAll<HTMLAnchorElement>('nav a')].map((a) => [a.hash.slice(1), a]));
+      const seen = new IntersectionObserver((entries) => {
+        for (const e of entries) {
+          const link = links.get(e.target.id);
+          if (e.isIntersecting) link?.setAttribute('aria-current', 'true');
+          else link?.removeAttribute('aria-current');
+        }
+      }, { rootMargin: '-35% 0px -65% 0px' });
+      for (const id of links.keys()) seen.observe(document.getElementById(id)!);
+    </script>
+  </body>
+</html>
+
+<style>
+  .skip { position: absolute; left: -999px; z-index: 20; background: var(--text); color: var(--ground); padding: .75rem 1rem; }
+  .skip:focus { left: 1rem; top: 1rem; }
+  header { position: sticky; top: 0; z-index: 10; background: color-mix(in srgb, var(--ground) 92%, transparent); backdrop-filter: blur(10px); }
+  .bar { display: flex; align-items: center; gap: 2rem; min-height: var(--head); }
+  .name { font-weight: 680; font-stretch: 112%; text-decoration: none; white-space: nowrap; }
+  nav { display: flex; gap: 1.6rem; margin-inline: auto; }
+  nav a { color: var(--muted); text-decoration: none; padding-block: .6rem; }
+  nav a:hover { color: var(--text); }
+  nav a[aria-current] { color: var(--text); box-shadow: inset 0 -2px var(--text); }
+  .top { display: flex; gap: .75rem; }
+  .title { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 1rem 2rem; }
+  .actions { display: flex; flex-wrap: wrap; gap: .75rem; margin-top: 2rem; }
+  @media (min-width: 60.01rem) { #cluster, #storage { scroll-margin-top: -4.5rem; } }
+  .band { background: var(--sunk); }
+  .sub { margin-top: clamp(3rem, 6vw, 5rem); padding-bottom: 1.25rem; }
+
+  .split { border-top: 1px solid var(--line); padding-top: clamp(2.5rem, 5vw, 4rem); }
+  .outcomes { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 3rem clamp(2rem, 6vw, 6rem); margin-top: 3.5rem; }
+  .outcomes dt { font-size: 1.1875rem; font-weight: 600; line-height: 1.35; }
+  .outcomes dt span { display: block; font-size: clamp(3rem, 6vw, 4.75rem); font-stretch: 118%; font-weight: 640; line-height: 1; letter-spacing: -.03em; margin-bottom: .5rem; }
+  .outcomes dd { color: var(--muted); margin-top: .4rem; max-width: 46ch; }
+  .live { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 3rem 1.75rem; }
+  .live li { position: relative; display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: baseline; align-content: start; column-gap: 1rem; }
+  .live p, .shot { grid-column: 1 / -1; }
+  .shot { margin-bottom: 1.1rem; border: 1px solid var(--line); border-radius: 12px; overflow: hidden; background: var(--raised); }
+  .shot img { display: block; width: 100%; height: auto; transition: filter .25s, transform .4s cubic-bezier(.2, .7, .2, 1); }
+  @media (hover: hover) { .shot img { filter: brightness(.92); } }
+  .live li:hover img, .live li:focus-within img { filter: none; transform: scale(1.025); }
+  .live a { text-decoration: none; }
+  .live a::after { content: ''; position: absolute; inset: 0; border-radius: 12px; }
+  .live a:focus-visible { outline: none; }
+  .live a:focus-visible::after { outline: 2px solid var(--text); outline-offset: 6px; }
+  .live h4 { font-size: 1.1875rem; }
+  .host { color: var(--muted); font-size: .9375rem; }
+  .live li:hover .host { color: var(--text); }
+  @media (prefers-reduced-motion: reduce) { .shot img { transition: none; } .live li:hover img, .live li:focus-within img { transform: none; } }
+  .live p, .builds p { color: var(--muted); margin-top: .35rem; }
+
+  .builds { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 1.25rem; }
+  .builds > li { display: flex; flex-direction: column; padding: 1.5rem; background: var(--raised); border: 1px solid var(--line); border-radius: 12px; }
+  .builds h4 { font-size: 1.1875rem; }
+  .stack { display: flex; flex-wrap: wrap; gap: .4rem; margin-top: auto; padding-top: 1.25rem; }
+  .stack li { padding: .15rem .6rem; border-radius: 6px; background: var(--ground); color: var(--muted); font-size: .875rem; }
+  @media (max-width: 64rem) { .live, .builds { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+  @media (max-width: 40rem) { .live, .builds { grid-template-columns: minmax(0, 1fr); } }
+  .feature { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.25fr); gap: 1.5rem clamp(2rem, 6vw, 6rem); padding-block: clamp(2.5rem, 5vw, 4rem); border-bottom: 1px solid var(--line); align-items: start; }
+  .feature h3 { font-size: 1.625rem; line-height: 1.2; font-stretch: 112%; text-wrap: balance; }
+  .feature p { margin-top: 1rem; max-width: 52ch; }
+  .feature .credit { color: var(--muted); font-size: .9375rem; }
+  .feature img { width: 100%; max-width: 640px; height: auto; border-radius: 12px; display: block; }
+  figcaption { color: var(--muted); font-size: .9375rem; margin-top: .6rem; }
+  .parts { display: grid; gap: 1.1rem; }
+  .parts > div { display: grid; grid-template-columns: 10rem minmax(0, 1fr); gap: .15rem 1.5rem; }
+  .parts dt { font-weight: 600; }
+  .parts dd { color: var(--muted); }
+  h4 { margin: 0; font-size: 1.125rem; font-weight: 640; line-height: 1.3; }
+  small { display: block; margin-top: .5rem; font-size: .9375rem; color: #8a9e9f; }
+
+  .jobs { margin-top: 3rem; margin-bottom: 1rem; }
+  .jobs li { display: grid; grid-template-columns: 13rem minmax(0, 1fr); gap: .25rem 2rem; padding-block: 1.6rem; border-top: 1px solid var(--line); }
+  .when { color: var(--muted); font-variant-numeric: tabular-nums; }
+  .jobs div p { color: var(--muted); max-width: 68ch; margin-top: .35rem; }
+  /* Same two columns as the jobs above, so the whole section reads down one edge. */
+  .lists section { display: grid; grid-template-columns: 13rem minmax(0, 1fr); gap: 1.25rem 2rem; padding-block: clamp(2.25rem, 4vw, 3.25rem); border-top: 1px solid var(--line); }
+  .lists section:last-child { padding-bottom: 0; }
+  .lists dl, .lists ul { display: grid; gap: .8rem; }
+  .lists dl > div, .lists li { display: grid; grid-template-columns: minmax(0, 30rem) minmax(0, 1fr); gap: 0 2rem; align-items: baseline; line-height: 1.45; }
+  .lists dl > div { grid-template-columns: 15rem minmax(0, 1fr); }
+  .lists dt, .lists small { color: var(--muted); }
+  .lists small { margin: 0; font-size: 1rem; }
+  footer { padding-block: clamp(4.5rem, 9vw, 7.5rem); }
+
+  @media (max-width: 60rem) {
+    .cv { display: none; }
+    .lists dl > div, .lists li { grid-template-columns: minmax(0, 1fr); }
+    .lists dl, .lists ul { gap: 1rem; }
+    .lists small { font-size: .9375rem; }
+    .feature { grid-template-columns: minmax(0, 1fr); }
+    .bar { flex-wrap: wrap; gap: 0 1rem; justify-content: space-between; padding-top: .5rem; }
+    nav { order: 3; width: 100%; margin: 0; justify-content: space-between; gap: .75rem; font-size: .9375rem; }
+    
+  }
+  @media (max-width: 44rem) {
+    .outcomes { grid-template-columns: minmax(0, 1fr); }
+    .jobs li, .parts > div, .lists section { grid-template-columns: minmax(0, 1fr); }
+  }
+</style>
